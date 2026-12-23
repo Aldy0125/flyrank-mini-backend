@@ -1,162 +1,87 @@
-# BE-09: Build an AI Decision Flow with React Flow + Inngest
+# BE-09 — Alur keputusan AI dengan React Flow dan Inngest
 
-A visual AI workflow application built with Next.js, React Flow, Inngest, the OpenAI SDK, Groq, and SQLite.
+Proyek minggu ketujuh jalur Backend AI Engineering ini memungkinkan pengguna menyusun pertanyaan sebagai rangkaian simpul. Jawaban AI berupa `YES` atau `NO` menentukan simpul berikutnya. Pengguna dapat melihat kembali keputusan dan status setiap proses di **Execution History**.
 
-The application allows users to create decision nodes, connect them through YES/NO branches, execute workflows using AI, and inspect execution history and decision logs.
+## Cara kerja
 
-## Features
+1. Buat simpul di penyunting React Flow dan isi instruksi untuk setiap simpul.
+2. Hubungkan cabang `YES` dan `NO` ke tujuan yang sesuai, lalu jalankan alur.
+3. Inngest menjalankan tiap langkah. Aplikasi mengakses Groq melalui OpenAI SDK dan memeriksa jawaban AI sebelum mengikuti cabang yang sesuai.
+4. Riwayat proses dan catatan keputusan disimpan di SQLite.
 
-- Visual workflow editor powered by React Flow.
-- Create decision nodes and edit their prompts.
-- Connect nodes using YES and NO branches.
-- Execute AI decisions through Inngest.
-- Use Groq through the OpenAI SDK.
-- Validate AI responses as YES or NO.
-- Track workflow execution status and decision logs.
-- Store execution history in a local SQLite database.
-- View previous executions and their details.
-- Handle workflow errors and invalid graph connections.
+Aplikasi memeriksa identitas simpul, instruksi, sambungan, dan jawaban AI. Aplikasi juga mendeteksi siklus serta membatasi jumlah simpul dalam satu proses.
 
-## Tech Stack
+## Persiapan
 
-- Next.js
-- React and TypeScript
-- React Flow (`@xyflow/react`)
-- Inngest
-- OpenAI SDK
-- Groq API
-- SQLite using Node.js `node:sqlite`
-- Tailwind CSS and shadcn/ui
+Gunakan Git, npm, kunci API Groq, dan Node.js yang mendukung `node:sqlite`. Versi yang disarankan adalah Node.js 24. Antarmuka menggunakan Next.js, React, TypeScript, React Flow (`@xyflow/react`), Tailwind CSS, dan shadcn/ui.
 
-## Prerequisites
-
-- Node.js with support for `node:sqlite`. Node.js 24 is recommended.
-- npm
-- A Groq API key
-- Git
-
-## Getting Started
-
-### 1. Clone the repository
+### Salin repositori dan pasang pustaka
 
 ```bash
 git clone https://github.com/Aldy0125/flyrank-mini-backend.git
 cd flyrank-mini-backend/be-09-ai-decision-flow
 ```
 
-### 2. Install dependencies
-
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### Atur akses Groq
 
-Create a `.env.local` file in the `be-09-ai-decision-flow` directory.
-
-Add your Groq API key:
+Buat `.env.local` di dalam `be-09-ai-decision-flow`. Ganti nilai contoh dengan kunci API milik sendiri dan simpan hanya di komputer lokal.
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-Replace the placeholder with your own API key.
+### Jalankan dua layanan
 
-Never commit `.env.local` or expose your API key in source code or public repositories.
-
-### 4. Start the Next.js application
-
-Open a terminal in the project directory and run:
+Dari folder proyek, jalankan Next.js di terminal pertama dan buka http://localhost:3000.
 
 ```bash
 npm run dev
 ```
 
-The application normally runs at:
-
-http://localhost:3000
-
-### 5. Start the Inngest Dev Server
-
-Open a second terminal in the same project directory and run:
+Jalankan Inngest di terminal kedua dari folder yang sama. Buka http://localhost:8288 dan biarkan kedua layanan berjalan selama pengujian.
 
 ```bash
 npx inngest-cli@latest dev
 ```
 
-The Inngest Dev Server normally runs at:
+## Rute API
 
-http://localhost:8288
-
-Keep both development servers running while testing workflow execution.
-
-## How It Works
-
-1. Create decision nodes in the visual editor.
-2. Enter a prompt for each node.
-3. Connect nodes using YES and NO branches.
-4. Start workflow execution from the application.
-5. Inngest executes the workflow steps.
-6. The AI evaluates each visited node and returns YES or NO.
-7. The workflow follows the matching outgoing edge.
-8. Execution status and decision logs are stored and displayed in the application.
-9. Open an item in Execution History to inspect its details.
-
-The workflow includes validation for node IDs, prompts, graph connections, and AI responses. It also detects cycles and limits the number of nodes processed in a single execution.
-
-## API Endpoints
-
-| Endpoint | Purpose |
+| Rute | Fungsi |
 |---|---|
-| `POST /api/run-workflow` | Starts a workflow execution |
-| `GET /api/executions` | Retrieves execution history |
-| `GET /api/executions/[executionId]` | Retrieves an execution and its decision logs |
-| `/api/inngest` | Inngest integration endpoint |
-| `/api/test-ai` | Tests the AI integration |
+| `POST /api/run-workflow` | Menjalankan alur |
+| `GET /api/executions` | Membaca riwayat |
+| `GET /api/executions/[executionId]` | Membaca rincian dan keputusan |
+| `/api/inngest` | Menghubungkan aplikasi dengan Inngest |
+| `/api/test-ai` | Menguji koneksi AI |
 
-## Data Storage
+## Penyimpanan
 
-Workflow execution records and decision logs are stored in a local SQLite database:
+Aplikasi membuat basis data SQLite saat penyimpanan alur pertama kali disiapkan.
 
 ```text
 .data/be09.sqlite
 ```
 
-The database directory is excluded from Git. The application creates the database when it initializes the workflow store.
+Folder basis data dikecualikan dari Git. Untuk penggunaan di lingkungan produksi, siapkan penyimpanan yang bertahan saat aplikasi dijalankan ulang.
 
-The local SQLite database is intended for development. Production deployment requires an appropriate persistent database strategy.
+## Pemeriksaan sebelum pengumpulan
 
-## Validation
-
-Run the following commands from the project directory:
-
-### TypeScript
+Jalankan pemeriksaan TypeScript, ESLint, lalu pembuatan versi produksi dari folder proyek.
 
 ```bash
 npx tsc --noEmit
 ```
 
-### ESLint
-
 ```bash
 npm run lint
 ```
-
-### Production build
 
 ```bash
 npm run build
 ```
 
-The project should pass these checks before submission.
-
-## Repository
-
-https://github.com/Aldy0125/flyrank-mini-backend
-
-## Assignment Information
-
-- Assignment: BE-09
-- Track: Backend AI Engineering
-- Week: 7
-- Title: Build an AI Decision Flow with React Flow + Inngest
+[Repositori tugas FlyRank](https://github.com/Aldy0125/flyrank-mini-backend)
